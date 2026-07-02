@@ -1,0 +1,610 @@
+{
+    "101": {
+        "name": "Trisha",
+        "roll_no": "101",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 74.0,
+            "STQA": 80.0,
+            "TOC": 92.0
+        },
+        "total_marks": 246.0,
+        "max_marks": 300,
+        "percentage": 82.0,
+        "grade": "A",
+        "cgpa": 8.2,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:03:58",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 82.0
+            }
+        ]
+    },
+    "102": {
+        "name": "Ankita",
+        "roll_no": "102",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 88.0,
+            "STQA": 97.0,
+            "TOC": 92.0
+        },
+        "total_marks": 277.0,
+        "max_marks": 300,
+        "percentage": 92.33,
+        "grade": "A+",
+        "cgpa": 9.23,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:04:40",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 92.33
+            }
+        ]
+    },
+    "103": {
+        "name": "Ritika",
+        "roll_no": "103",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 68.0,
+            "STQA": 98.0,
+            "TOC": 79.0
+        },
+        "total_marks": 245.0,
+        "max_marks": 300,
+        "percentage": 81.67,
+        "grade": "A",
+        "cgpa": 8.17,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:05:43",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 81.67
+            }
+        ]
+    },
+    "104": {
+        "name": "Advik",
+        "roll_no": "104",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 80.0,
+            "STQA": 98.0,
+            "TOC": 97.0
+        },
+        "total_marks": 275.0,
+        "max_marks": 300,
+        "percentage": 91.67,
+        "grade": "A+",
+        "cgpa": 9.17,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:06:18",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 91.67
+            }
+        ]
+    },
+    "105": {
+        "name": "Arpita",
+        "roll_no": "105",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 67.0,
+            "STQA": 79.0,
+            "TOC": 78.0
+        },
+        "total_marks": 224.0,
+        "max_marks": 300,
+        "percentage": 74.67,
+        "grade": "B",
+        "cgpa": 7.47,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:07:24",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 74.67
+            }
+        ]
+    },
+    "106": {
+        "name": "Ruhani",
+        "roll_no": "106",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 98.0,
+            "STQA": 97.0,
+            "TOC": 98.0
+        },
+        "total_marks": 293.0,
+        "max_marks": 300,
+        "percentage": 97.67,
+        "grade": "A+",
+        "cgpa": 9.77,
+        "status": "PASS ✓",
+        "award": "🏆 Gold Medal",
+        "date_added": "2026-02-10 20:08:08",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 97.67
+            }
+        ]
+    },
+    "107": {
+        "name": "Govind",
+        "roll_no": "107",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 78.0,
+            "STQA": 89.0,
+            "TOC": 82.0
+        },
+        "total_marks": 249.0,
+        "max_marks": 300,
+        "percentage": 83.0,
+        "grade": "A",
+        "cgpa": 8.3,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:09:08",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 83.0
+            }
+        ]
+    },
+    "108": {
+        "name": "Divanshu",
+        "roll_no": "108",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 89.0,
+            "STQA": 88.0,
+            "TOC": 87.0
+        },
+        "total_marks": 264.0,
+        "max_marks": 300,
+        "percentage": 88.0,
+        "grade": "A",
+        "cgpa": 8.8,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:10:15",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 88.0
+            }
+        ]
+    },
+    "201": {
+        "name": "Kriti",
+        "roll_no": "201",
+        "department": "CS",
+        "section": "B",
+        "subjects": {
+            "Python": 89.0,
+            "STQA": 98.0,
+            "TOC": 97.0
+        },
+        "total_marks": 284.0,
+        "max_marks": 300,
+        "percentage": 94.67,
+        "grade": "A+",
+        "cgpa": 9.47,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:11:11",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 94.67
+            }
+        ]
+    },
+    "202": {
+        "name": "Ekta",
+        "roll_no": "202",
+        "department": "CS",
+        "section": "B",
+        "subjects": {
+            "Python": 76.0,
+            "STQA": 62.0,
+            "TOC": 56.0
+        },
+        "total_marks": 194.0,
+        "max_marks": 300,
+        "percentage": 64.67,
+        "grade": "C",
+        "cgpa": 6.47,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:12:09",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 64.67
+            }
+        ]
+    },
+    "203": {
+        "name": "Sourav",
+        "roll_no": "203",
+        "department": "CS",
+        "section": "B",
+        "subjects": {
+            "Python": 98.0,
+            "STQA": 95.0,
+            "TOC": 96.0
+        },
+        "total_marks": 289.0,
+        "max_marks": 300,
+        "percentage": 96.33,
+        "grade": "A+",
+        "cgpa": 9.63,
+        "status": "PASS ✓",
+        "award": "🏆 Gold Medal",
+        "date_added": "2026-02-10 20:13:02",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 96.33
+            }
+        ]
+    },
+    "204": {
+        "name": "Akira",
+        "roll_no": "204",
+        "department": "CS",
+        "section": "B",
+        "subjects": {
+            "Python": 87.0,
+            "STQA": 94.0,
+            "TOC": 96.0
+        },
+        "total_marks": 277.0,
+        "max_marks": 300,
+        "percentage": 92.33,
+        "grade": "A+",
+        "cgpa": 9.23,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:13:56",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 92.33
+            }
+        ]
+    },
+    "301": {
+        "name": "Jasmine",
+        "roll_no": "301",
+        "department": "CS",
+        "section": "C",
+        "subjects": {
+            "Python": 58.0,
+            "STQA": 64.0,
+            "TOC": 82.0
+        },
+        "total_marks": 204.0,
+        "max_marks": 300,
+        "percentage": 68.0,
+        "grade": "C",
+        "cgpa": 6.8,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:15:20",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 85.0
+            },
+            {
+                "date": "2026-02-10",
+                "percentage": 68.0
+            }
+        ]
+    },
+    "302": {
+        "name": "Himanshu",
+        "roll_no": "302",
+        "department": "CS",
+        "section": "A",
+        "subjects": {
+            "Python": 88.0,
+            "STQA": 65.0,
+            "TOC": 79.0
+        },
+        "total_marks": 232.0,
+        "max_marks": 300,
+        "percentage": 77.33,
+        "grade": "B",
+        "cgpa": 7.73,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:16:10",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 77.33
+            }
+        ]
+    },
+    "303": {
+        "name": "Yogesh",
+        "roll_no": "303",
+        "department": "CS",
+        "section": "C",
+        "subjects": {
+            "Python": 90.0,
+            "STQA": 98.0,
+            "TOC": 95.0
+        },
+        "total_marks": 283.0,
+        "max_marks": 300,
+        "percentage": 94.33,
+        "grade": "A+",
+        "cgpa": 9.43,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:16:52",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 94.33
+            }
+        ]
+    },
+    "304": {
+        "name": "Akanksha",
+        "roll_no": "304",
+        "department": "CS",
+        "section": "C",
+        "subjects": {
+            "Python": 65.0,
+            "STQA": 54.0,
+            "TOC": 72.0
+        },
+        "total_marks": 191.0,
+        "max_marks": 300,
+        "percentage": 63.67,
+        "grade": "C",
+        "cgpa": 6.37,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:17:35",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 63.67
+            }
+        ]
+    },
+    "305": {
+        "name": "Surbhi",
+        "roll_no": "305",
+        "department": "CS",
+        "section": "C",
+        "subjects": {
+            "Python": 87.0,
+            "STQA": 79.0,
+            "TOC": 84.0
+        },
+        "total_marks": 250.0,
+        "max_marks": 300,
+        "percentage": 83.33,
+        "grade": "A",
+        "cgpa": 8.33,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:18:37",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 53.0
+            },
+            {
+                "date": "2026-02-10",
+                "percentage": 83.33
+            }
+        ]
+    },
+    "001": {
+        "name": "Nitish",
+        "roll_no": "001",
+        "department": "IT",
+        "section": "A",
+        "subjects": {
+            "RDBMS": 87.0,
+            "SQL": 63.0,
+            "Java": 72.0
+        },
+        "total_marks": 222.0,
+        "max_marks": 300,
+        "percentage": 74.0,
+        "grade": "B",
+        "cgpa": 7.4,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:21:06",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 74.0
+            }
+        ]
+    },
+    "002": {
+        "name": "Kaira",
+        "roll_no": "002",
+        "department": "IT",
+        "section": "A",
+        "subjects": {
+            "RDBMS": 87.0,
+            "SQL": 67.0,
+            "Java": 92.0
+        },
+        "total_marks": 246.0,
+        "max_marks": 300,
+        "percentage": 82.0,
+        "grade": "A",
+        "cgpa": 8.2,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:21:50",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 82.0
+            }
+        ]
+    },
+    "003": {
+        "name": "Niharika",
+        "roll_no": "003",
+        "department": "IT",
+        "section": "A",
+        "subjects": {
+            "RDBMS": 85.0,
+            "SQL": 93.0,
+            "Java": 98.0
+        },
+        "total_marks": 276.0,
+        "max_marks": 300,
+        "percentage": 92.0,
+        "grade": "A+",
+        "cgpa": 9.2,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:23:49",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 92.0
+            }
+        ]
+    },
+    "004": {
+        "name": "Diptanshu",
+        "roll_no": "004",
+        "department": "IT",
+        "section": "A",
+        "subjects": {
+            "RDBMS": 89.0,
+            "SQL": 98.0,
+            "Java": 94.0
+        },
+        "total_marks": 281.0,
+        "max_marks": 300,
+        "percentage": 93.67,
+        "grade": "A+",
+        "cgpa": 9.37,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:25:11",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 93.67
+            }
+        ]
+    },
+    "0001": {
+        "name": "Falak",
+        "roll_no": "0001",
+        "department": "IT",
+        "section": "B",
+        "subjects": {
+            "RDBMS": 87.0,
+            "SQL": 67.0,
+            "Java": 69.0
+        },
+        "total_marks": 223.0,
+        "max_marks": 300,
+        "percentage": 74.33,
+        "grade": "B",
+        "cgpa": 7.43,
+        "status": "PASS ✓",
+        "award": "⭐ Merit Certificate",
+        "date_added": "2026-02-10 20:28:24",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 74.33
+            }
+        ]
+    },
+    "0002": {
+        "name": "Aashmi",
+        "roll_no": "0002",
+        "department": "IT",
+        "section": "B",
+        "subjects": {
+            "RDBMS": 87.0,
+            "SQL": 68.0,
+            "Java": 72.0
+        },
+        "total_marks": 227.0,
+        "max_marks": 300,
+        "percentage": 75.67,
+        "grade": "B",
+        "cgpa": 7.57,
+        "status": "PASS ✓",
+        "award": "🥉 Bronze Medal",
+        "date_added": "2026-02-10 20:29:42",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 75.67
+            }
+        ]
+    },
+    "0003": {
+        "name": "Ansh",
+        "roll_no": "0003",
+        "department": "IT",
+        "section": "B",
+        "subjects": {
+            "RDBMS": 79.0,
+            "SQL": 92.0,
+            "Java": 84.0
+        },
+        "total_marks": 255.0,
+        "max_marks": 300,
+        "percentage": 85.0,
+        "grade": "A",
+        "cgpa": 8.5,
+        "status": "PASS ✓",
+        "award": "🥈 Silver Medal",
+        "date_added": "2026-02-10 20:30:41",
+        "history": [
+            {
+                "date": "2026-02-10",
+                "percentage": 85.0
+            }
+        ]
+    }
+}

@@ -1,0 +1,1400 @@
+ # GRADE EVALUATION SYSTEM------
+import tkinter as tk
+from tkinter import ttk, messagebox, filedialog
+import json
+import os
+from datetime import datetime
+import matplotlib.pyplot as plt
+import hashlib
+import shutil
+
+# ==========================================
+# FILE PATHS
+# ==========================================
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(CURRENT_DIR)
+
+DATABASE_FILE = os.path.join(PARENT_DIR, "students_data.json")
+USERS_FILE = os.path.join(PARENT_DIR, "users.json")
+BACKUP_DIR = os.path.join(PARENT_DIR, "backups")
+DEPARTMENTS_FILE = os.path.join(PARENT_DIR, "departments.json")
+
+# ==========================================
+# HELPER FUNCTIONS
+# ==========================================
+
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def load_json(filepath):
+    try:
+        if os.path.exists(filepath):
+            with open(filepath, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except:
+        pass
+    return {}
+
+def save_json(filepath, data):
+    try:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+        return True
+    except Exception as e:
+        print(f"Save Error: {e}")
+        return False
+
+def calculate_grade(percentage):
+    if percentage >= 90: return "A+"
+    elif percentage >= 80: return "A"
+    elif percentage >= 70: return "B"
+    elif percentage >= 60: return "C"
+    elif percentage >= 50: return "D"
+    else: return "F"
+
+def calculate_cgpa(percentage):
+    return round(percentage / 10, 2)
+
+def get_award(percentage):
+    if percentage >= 95: return "🏆 Gold Medal"
+    elif percentage >= 85: return "🥈 Silver Medal"
+    elif percentage >= 75: return "🥉 Bronze Medal"
+    elif percentage >= 60: return "⭐ Merit Certificate"
+    else: return "None"
+
+# ==========================================
+# INITIALIZE FILES
+# ==========================================
+
+def initialize_files():
+    if not os.path.exists(USERS_FILE):
+        default_users = {
+            "admin": {
+                "password": hash_password("admin123"),
+                "role": "admin",
+                "name": "Administrator"
+            }
+        }
+        save_json(USERS_FILE, default_users)
+
+    if not os.path.exists(DATABASE_FILE):
+        save_json(DATABASE_FILE, {})
+
+    if not os.path.exists(BACKUP_DIR):
+        os.makedirs(BACKUP_DIR)
+
+    # Default departments
+    if not os.path.exists(DEPARTMENTS_FILE):
+        default_departments = {
+            "CS": ["A", "B", "C"],
+            "IT": ["A", "B"]
+        }
+        save_json(DEPARTMENTS_FILE, default_departments)
+
+# ==========================================
+# BACKUP FUNCTIONS
+# ==========================================
+
+def create_backup():
+    try:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_file = os.path.join(BACKUP_DIR, f"backup_{timestamp}.json")
+        shutil.copy2(DATABASE_FILE, backup_file)
+        return backup_file
+    except Exception as e:
+        print(f"Backup Error: {e}")
+        return None
+
+def restore_backup(backup_file):
+    try:
+        shutil.copy2(backup_file, DATABASE_FILE)
+        return True
+    except Exception as e:
+        print(f"Restore Error: {e}")
+        return False
+
+# ==========================================
+# MAIN APPLICATION
+# ==========================================
+
+class SimpleGradeSystem:
+
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Grade System - Complete Edition")
+        self.root.geometry("1100x650")
+        self.root.configure(bg="#2C3E50")
+        self.current_user = None
+        initialize_files()
+        self.show_login()
+
+    # ==========================================
+    # LOGIN
+    # ==========================================
+
+    def show_login(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        frame = tk.Frame(self.root, bg="#34495E", padx=40, pady=40)
+        frame.place(relx=0.5, rely=0.5, anchor="center")
+
+        tk.Label(frame, text="🎓 Grade System Login",
+                font=("Arial", 20, "bold"), bg="#34495E", fg="white").pack(pady=20)
+
+        tk.Label(frame, text="Username:", font=("Arial", 11),
+                bg="#34495E", fg="white").pack(anchor="w", pady=(10,0))
+        username_entry = tk.Entry(frame, font=("Arial", 11), width=30)
+        username_entry.pack(pady=(0,10))
+
+        tk.Label(frame, text="Password:", font=("Arial", 11),
+                bg="#34495E", fg="white").pack(anchor="w")
+        password_entry = tk.Entry(frame, font=("Arial", 11), width=30, show="*")
+        password_entry.pack(pady=(0,20))
+
+        def do_login():
+            username = username_entry.get().strip()
+            password = password_entry.get()
+
+            if not username or not password:
+                messagebox.showerror("Error", "Enter username and password!")
+                return
+
+            users = load_json(USERS_FILE)
+
+            if username in users:
+                if users[username]['password'] == hash_password(password):
+                    self.current_user = username
+                    messagebox.showinfo("Success", f"Welcome {users[username]['name']}!")
+                    self.show_dashboard()
+                else:
+                    messagebox.showerror("Error", "Wrong password!")
+            else:
+                messagebox.showerror("Error", "User not found!")
+
+        tk.Button(frame, text="🔐 LOGIN", command=do_login,
+                 bg="#2980B9", fg="white", font=("Arial", 12, "bold"),
+                 width=25, height=2).pack(pady=10)
+
+        tk.Button(frame, text="📝 Create New Account", command=self.show_signup,
+                 font=("Arial", 10, "bold"), bg="#2980B9", fg="white",
+                 width=25).pack(pady=10)
+
+        self.root.bind('<Return>', lambda e: do_login())
+
+    # ==========================================
+    # SIGNUP
+    # ==========================================
+
+    def show_signup(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        frame = tk.Frame(self.root, bg="#34495E", padx=40, pady=40)
+        frame.place(relx=0.5, rely=0.5, anchor="center")
+
+        tk.Label(frame, text="📝 Create Account",
+                font=("Arial", 20, "bold"), bg="#34495E", fg="white").pack(pady=20)
+
+        tk.Label(frame, text="Full Name:", bg="#34495E", fg="white").pack(anchor="w")
+        name_entry = tk.Entry(frame, width=30)
+        name_entry.pack(pady=5)
+
+        tk.Label(frame, text="Username:", bg="#34495E", fg="white").pack(anchor="w")
+        username_entry = tk.Entry(frame, width=30)
+        username_entry.pack(pady=5)
+
+        tk.Label(frame, text="Password:", bg="#34495E", fg="white").pack(anchor="w")
+        password_entry = tk.Entry(frame, width=30, show="*")
+        password_entry.pack(pady=5)
+
+        tk.Label(frame, text="Confirm Password:", bg="#34495E", fg="white").pack(anchor="w")
+        confirm_entry = tk.Entry(frame, width=30, show="*")
+        confirm_entry.pack(pady=15)
+
+        def register():
+            name = name_entry.get().strip()
+            username = username_entry.get().strip()
+            password = password_entry.get()
+            confirm = confirm_entry.get()
+
+            if not name or not username or not password or not confirm:
+                messagebox.showerror("Error", "All fields are required!")
+                return
+            if password != confirm:
+                messagebox.showerror("Error", "Passwords do not match!")
+                return
+
+            users = load_json(USERS_FILE)
+            if username in users:
+                messagebox.showerror("Error", "Username already exists!")
+                return
+
+            users[username] = {
+                "name": name,
+                "password": hash_password(password),
+                "role": "user"
+            }
+
+            if save_json(USERS_FILE, users):
+                messagebox.showinfo("Success", "🎉 Account created successfully!")
+                self.show_login()
+            else:
+                messagebox.showerror("Error", "Failed to create account!")
+
+        tk.Button(frame, text="✅ SIGN UP", command=register,
+                 font=("Arial", 12, "bold"), bg="#27AE60", fg="white",
+                 width=25, height=2).pack(pady=10)
+
+        tk.Button(frame, text="⬅ Back to Login", command=self.show_login,
+                 bg="#95A5A6", fg="white", width=25).pack()
+
+    # ==========================================
+    # DASHBOARD
+    # ==========================================
+
+    def show_dashboard(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        header = tk.Frame(self.root, bg="#1ABC9C", height=70)
+        header.pack(fill="x")
+
+        tk.Label(header, text="🎓 Complete Grade Evaluation System",
+                font=("Arial", 18, "bold"), bg="#1ABC9C", fg="white").pack(pady=20)
+
+        sidebar = tk.Frame(self.root, bg="#34495E", width=180)
+        sidebar.pack(side="left", fill="y")
+
+        buttons = [
+            ("🏢 Manage Departments", self.show_manage_departments),
+            ("➕ Add Student", self.show_add_student),
+            ("👁️ View Students", self.show_view_students),
+            ("✏️ Update Student", self.show_update_student),
+            ("🗑️ Delete Student", self.show_delete_student),
+            ("🏆 Awards", self.show_awards),
+            ("📈 Progress Tracker", self.show_progress),
+            ("☁️ Cloud Backup", self.show_backup),
+            ("📊 Analytics", self.show_analytics),
+            ("🚪 Logout", self.logout)
+        ]
+
+        for text, command in buttons:
+            tk.Button(sidebar, text=text, command=command,
+                     font=("Arial", 9), bg="#2C3E50", fg="white",
+                     width=18, height=2, cursor="hand2",
+                     relief="flat").pack(pady=3, padx=10)
+
+        self.content = tk.Frame(self.root, bg="#ECF0F1")
+        self.content.pack(side="right", fill="both", expand=True)
+
+        self.show_welcome()
+
+    def show_welcome(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="Welcome! 🎉",
+                font=("Arial", 24, "bold"), bg="#ECF0F1").pack(pady=30)
+
+        db = load_json(DATABASE_FILE)
+        departments = load_json(DEPARTMENTS_FILE)
+
+        stats_frame = tk.Frame(self.content, bg="#ECF0F1")
+        stats_frame.pack(pady=20)
+
+        total = len(db)
+        passed = sum(1 for s in db.values() if s.get('percentage', 0) >= 40)
+        gold = sum(1 for s in db.values() if s.get('percentage', 0) >= 95)
+        total_depts = len(departments)
+
+        self.create_card(stats_frame, "👥 Total Students", str(total), "#3498DB", 0, 0)
+        self.create_card(stats_frame, "✅ Passed", str(passed), "#27AE60", 0, 1)
+        self.create_card(stats_frame, "🏆 Gold", str(gold), "#F39C12", 0, 2)
+        self.create_card(stats_frame, "🏢 Departments", str(total_depts), "#9B59B6", 0, 3)
+
+    def create_card(self, parent, title, value, color, row, col):
+        card = tk.Frame(parent, bg=color, padx=25, pady=15)
+        card.grid(row=row, column=col, padx=10, pady=10)
+        tk.Label(card, text=title, font=("Arial", 11), bg=color, fg="white").pack()
+        tk.Label(card, text=value, font=("Arial", 22, "bold"), bg=color, fg="white").pack()
+
+    # ==========================================
+    # MANAGE DEPARTMENTS
+    # ==========================================
+
+    def show_manage_departments(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="🏢 Manage Departments & Sections",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        main_frame = tk.Frame(self.content, bg="#ECF0F1")
+        main_frame.pack(fill="both", expand=True, padx=20)
+
+        # ---- LEFT: Add Department ----
+        left_frame = tk.Frame(main_frame, bg="white", padx=20, pady=20)
+        left_frame.pack(side="left", fill="both", expand=True, padx=10)
+
+        tk.Label(left_frame, text="➕ Add Department",
+                font=("Arial", 13, "bold"), bg="white").pack(pady=10)
+
+        tk.Label(left_frame, text="Department Name (e.g. CS, IT, ECE):",
+                bg="white", font=("Arial", 10)).pack(anchor="w")
+        dept_entry = tk.Entry(left_frame, font=("Arial", 11), width=25)
+        dept_entry.pack(pady=5)
+
+        def add_department():
+            dept = dept_entry.get().strip().upper()
+            if not dept:
+                messagebox.showerror("Error", "Enter department name!")
+                return
+
+            departments = load_json(DEPARTMENTS_FILE)
+
+            if dept in departments:
+                messagebox.showerror("Error", f"Department '{dept}' already exists!")
+                return
+
+            departments[dept] = ["A"]  # Default section A
+            if save_json(DEPARTMENTS_FILE, departments):
+                messagebox.showinfo("Success", f"✅ Department '{dept}' added with Section A!")
+                dept_entry.delete(0, tk.END)
+                refresh_dept_list()
+            else:
+                messagebox.showerror("Error", "Failed to add department!")
+
+        tk.Button(left_frame, text="✅ Add Department", command=add_department,
+                 font=("Arial", 11, "bold"), bg="#27AE60", fg="white",
+                 width=22, cursor="hand2").pack(pady=10)
+
+        tk.Label(left_frame, text="─" * 30, bg="white", fg="gray").pack(pady=5)
+
+        # ---- Add Section ----
+        tk.Label(left_frame, text="➕ Add Section to Department",
+                font=("Arial", 13, "bold"), bg="white").pack(pady=10)
+
+        tk.Label(left_frame, text="Select Department:", bg="white",
+                font=("Arial", 10)).pack(anchor="w")
+        dept_var = tk.StringVar()
+        dept_dropdown = ttk.Combobox(left_frame, textvariable=dept_var,
+                                     font=("Arial", 11), width=22, state="readonly")
+        dept_dropdown.pack(pady=5)
+
+        tk.Label(left_frame, text="Section Name (e.g. A, B, C):",
+                bg="white", font=("Arial", 10)).pack(anchor="w")
+        section_entry = tk.Entry(left_frame, font=("Arial", 11), width=25)
+        section_entry.pack(pady=5)
+
+        def add_section():
+            dept = dept_var.get().strip()
+            section = section_entry.get().strip().upper()
+
+            if not dept:
+                messagebox.showerror("Error", "Select a department!")
+                return
+            if not section:
+                messagebox.showerror("Error", "Enter section name!")
+                return
+
+            departments = load_json(DEPARTMENTS_FILE)
+
+            if section in departments.get(dept, []):
+                messagebox.showerror("Error", f"Section '{section}' already exists in {dept}!")
+                return
+
+            departments[dept].append(section)
+            if save_json(DEPARTMENTS_FILE, departments):
+                messagebox.showinfo("Success", f"✅ Section '{section}' added to {dept}!")
+                section_entry.delete(0, tk.END)
+                refresh_dept_list()
+            else:
+                messagebox.showerror("Error", "Failed to add section!")
+
+        tk.Button(left_frame, text="✅ Add Section", command=add_section,
+                 font=("Arial", 11, "bold"), bg="#3498DB", fg="white",
+                 width=22, cursor="hand2").pack(pady=10)
+
+        # ---- RIGHT: View Departments ----
+        right_frame = tk.Frame(main_frame, bg="white", padx=20, pady=20)
+        right_frame.pack(side="right", fill="both", expand=True, padx=10)
+
+        tk.Label(right_frame, text="📋 Current Departments & Sections",
+                font=("Arial", 13, "bold"), bg="white").pack(pady=10)
+
+        tree_frame = tk.Frame(right_frame, bg="white")
+        tree_frame.pack(fill="both", expand=True)
+
+        scrollbar = tk.Scrollbar(tree_frame)
+        scrollbar.pack(side="right", fill="y")
+
+        dept_tree = ttk.Treeview(tree_frame, columns=("Department", "Sections"),
+                                  show="headings", yscrollcommand=scrollbar.set, height=12)
+        scrollbar.config(command=dept_tree.yview)
+
+        dept_tree.heading("Department", text="Department")
+        dept_tree.heading("Sections", text="Sections Available")
+        dept_tree.column("Department", anchor="center", width=120)
+        dept_tree.column("Sections", anchor="center", width=200)
+        dept_tree.pack(fill="both", expand=True)
+
+        def refresh_dept_list():
+            # Update dropdown
+            departments = load_json(DEPARTMENTS_FILE)
+            dept_dropdown['values'] = list(departments.keys())
+
+            # Update tree
+            for item in dept_tree.get_children():
+                dept_tree.delete(item)
+            for dept, sections in departments.items():
+                dept_tree.insert("", "end", values=(dept, ", ".join(sections)))
+
+        refresh_dept_list()
+
+        # Delete department
+        def delete_department():
+            selected = dept_tree.selection()
+            if not selected:
+                messagebox.showwarning("Warning", "Select a department to delete!")
+                return
+
+            item = dept_tree.item(selected[0])
+            dept_name = item['values'][0]
+
+            confirm = messagebox.askyesno("Confirm",
+                f"Delete department '{dept_name}'?\nAll students in this department will lose department info!")
+            if confirm:
+                departments = load_json(DEPARTMENTS_FILE)
+                del departments[dept_name]
+                save_json(DEPARTMENTS_FILE, departments)
+                messagebox.showinfo("Success", f"✅ Department '{dept_name}' deleted!")
+                refresh_dept_list()
+
+        tk.Button(right_frame, text="🗑️ Delete Selected Department",
+                 command=delete_department,
+                 font=("Arial", 10, "bold"), bg="#E74C3C", fg="white",
+                 width=25, cursor="hand2").pack(pady=10)
+
+    # ==========================================
+    # ADD STUDENT (with Department & Section)
+    # ==========================================
+
+    def show_add_student(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="➕ Add New Student",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=10)
+
+        # Scrollable canvas
+        canvas = tk.Canvas(self.content, bg="#ECF0F1")
+        scrollbar = tk.Scrollbar(self.content, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        form_frame = tk.Frame(canvas, bg="white", padx=30, pady=20)
+        canvas_window = canvas.create_window((0, 0), window=form_frame, anchor="nw")
+
+        def configure_scroll(event):
+            canvas.configure(scrollregion=canvas.bbox("all"))
+            canvas.itemconfig(canvas_window, width=canvas.winfo_width())
+
+        form_frame.bind("<Configure>", configure_scroll)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(canvas_window, width=e.width))
+
+        # ---- Department ----
+        tk.Label(form_frame, text="Student Name:", font=("Arial", 11, "bold"),
+                bg="white").grid(row=0, column=0, sticky="w", pady=8)
+        name_entry = tk.Entry(form_frame, font=("Arial", 11), width=30)
+        name_entry.grid(row=0, column=1, pady=8, padx=10)
+
+        tk.Label(form_frame, text="Roll Number:", font=("Arial", 11, "bold"),
+                bg="white").grid(row=1, column=0, sticky="w", pady=8)
+        roll_entry = tk.Entry(form_frame, font=("Arial", 11), width=30)
+        roll_entry.grid(row=1, column=1, pady=8, padx=10)
+
+        # Department dropdown
+        tk.Label(form_frame, text="Department:", font=("Arial", 11, "bold"),
+                bg="white").grid(row=2, column=0, sticky="w", pady=8)
+
+        departments = load_json(DEPARTMENTS_FILE)
+        dept_var = tk.StringVar()
+        dept_dropdown = ttk.Combobox(form_frame, textvariable=dept_var,
+                                      font=("Arial", 11), width=28, state="readonly")
+        dept_dropdown['values'] = list(departments.keys())
+        dept_dropdown.grid(row=2, column=1, pady=8, padx=10)
+
+        # Section dropdown
+        tk.Label(form_frame, text="Section:", font=("Arial", 11, "bold"),
+                bg="white").grid(row=3, column=0, sticky="w", pady=8)
+
+        section_var = tk.StringVar()
+        section_dropdown = ttk.Combobox(form_frame, textvariable=section_var,
+                                         font=("Arial", 11), width=28, state="readonly")
+        section_dropdown.grid(row=3, column=1, pady=8, padx=10)
+
+        # When department changes, update sections
+        def on_dept_change(event):
+            selected_dept = dept_var.get()
+            departments = load_json(DEPARTMENTS_FILE)
+            sections = departments.get(selected_dept, [])
+            section_dropdown['values'] = sections
+            if sections:
+                section_var.set(sections[0])
+            else:
+                section_var.set("")
+
+        dept_dropdown.bind("<<ComboboxSelected>>", on_dept_change)
+
+        # Number of subjects
+        tk.Label(form_frame, text="Number of Subjects:", font=("Arial", 11, "bold"),
+                bg="white").grid(row=4, column=0, sticky="w", pady=8)
+        num_subjects = tk.StringVar(value="5")
+        tk.Spinbox(form_frame, from_=1, to=10, textvariable=num_subjects,
+                  font=("Arial", 11), width=28).grid(row=4, column=1, pady=8, padx=10)
+
+        # Subject fields
+        subjects_frame = tk.Frame(form_frame, bg="white")
+        subjects_frame.grid(row=5, column=0, columnspan=2, pady=10)
+
+        subject_entries = []
+
+        def create_subject_fields():
+            for widget in subjects_frame.winfo_children():
+                widget.destroy()
+            subject_entries.clear()
+
+            num = int(num_subjects.get())
+
+            tk.Label(subjects_frame, text="Enter Subjects and Marks:",
+                    font=("Arial", 11, "bold"), bg="white").grid(row=0, column=0, columnspan=4, pady=10)
+
+            for i in range(num):
+                tk.Label(subjects_frame, text=f"Subject {i+1}:",
+                        font=("Arial", 10), bg="white").grid(row=i+1, column=0, padx=5, pady=5)
+
+                subj_name = tk.Entry(subjects_frame, font=("Arial", 10), width=15)
+                subj_name.grid(row=i+1, column=1, padx=5, pady=5)
+
+                tk.Label(subjects_frame, text="Marks:",
+                        font=("Arial", 10), bg="white").grid(row=i+1, column=2, padx=5, pady=5)
+
+                marks_entry = tk.Entry(subjects_frame, font=("Arial", 10), width=8)
+                marks_entry.grid(row=i+1, column=3, padx=5, pady=5)
+
+                subject_entries.append((subj_name, marks_entry))
+
+        create_subject_fields()
+
+        tk.Button(form_frame, text="Update Fields", command=create_subject_fields,
+                 font=("Arial", 9), bg="#3498DB", fg="white").grid(row=4, column=2, padx=5)
+
+        def submit():
+            name = name_entry.get().strip()
+            roll = roll_entry.get().strip()
+            dept = dept_var.get().strip()
+            section = section_var.get().strip()
+
+            if not name or not roll:
+                messagebox.showerror("Error", "Name and Roll Number required!")
+                return
+            if not dept:
+                messagebox.showerror("Error", "Please select a Department!")
+                return
+            if not section:
+                messagebox.showerror("Error", "Please select a Section!")
+                return
+
+            db = load_json(DATABASE_FILE)
+
+            if roll in db:
+                messagebox.showerror("Error", "Roll Number already exists!")
+                return
+
+            subjects = {}
+            total = 0
+
+            for subj_entry, marks_entry in subject_entries:
+                subj = subj_entry.get().strip()
+                marks_str = marks_entry.get().strip()
+
+                if not subj or not marks_str:
+                    messagebox.showerror("Error", "Fill all subject fields!")
+                    return
+
+                try:
+                    marks = float(marks_str)
+                    if marks < 0 or marks > 100:
+                        messagebox.showerror("Error", "Marks must be 0-100!")
+                        return
+                    subjects[subj] = marks
+                    total += marks
+                except:
+                    messagebox.showerror("Error", "Invalid marks!")
+                    return
+
+            max_marks = len(subjects) * 100
+            percentage = round((total / max_marks) * 100, 2)
+            grade = calculate_grade(percentage)
+            cgpa = calculate_cgpa(percentage)
+            status = "PASS ✓" if percentage >= 40 else "FAIL ✗"
+            award = get_award(percentage)
+
+            student = {
+                "name": name,
+                "roll_no": roll,
+                "department": dept,
+                "section": section,
+                "subjects": subjects,
+                "total_marks": total,
+                "max_marks": max_marks,
+                "percentage": percentage,
+                "grade": grade,
+                "cgpa": cgpa,
+                "status": status,
+                "award": award,
+                "date_added": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "history": [{"date": datetime.now().strftime("%Y-%m-%d"), "percentage": percentage}]
+            }
+
+            db[roll] = student
+            if save_json(DATABASE_FILE, db):
+                messagebox.showinfo("Success",
+                    f"✅ Student Added!\n\nName: {name}\nDept: {dept} | Section: {section}\n"
+                    f"Percentage: {percentage}%\nGrade: {grade}\nAward: {award}")
+                name_entry.delete(0, tk.END)
+                roll_entry.delete(0, tk.END)
+                dept_var.set("")
+                section_var.set("")
+                create_subject_fields()
+            else:
+                messagebox.showerror("Error", "Failed to save data!")
+
+        tk.Button(form_frame, text="✅ ADD STUDENT", command=submit,
+                 font=("Arial", 12, "bold"), bg="#27AE60", fg="white",
+                 width=25, height=2, cursor="hand2").grid(row=6, column=0, columnspan=2, pady=20)
+
+    # ==========================================
+    # VIEW STUDENTS (with Department/Section filter)
+    # ==========================================
+
+    def show_view_students(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="👁️ View Students",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=10)
+
+        # Filter frame
+        filter_frame = tk.Frame(self.content, bg="white", padx=15, pady=10)
+        filter_frame.pack(fill="x", padx=20, pady=5)
+
+        tk.Label(filter_frame, text="Filter by Department:",
+                bg="white", font=("Arial", 10, "bold")).grid(row=0, column=0, padx=5)
+
+        departments = load_json(DEPARTMENTS_FILE)
+        dept_var = tk.StringVar(value="ALL")
+        dept_options = ["ALL"] + list(departments.keys())
+        dept_dropdown = ttk.Combobox(filter_frame, textvariable=dept_var,
+                                      values=dept_options, font=("Arial", 10),
+                                      width=15, state="readonly")
+        dept_dropdown.grid(row=0, column=1, padx=5)
+
+        tk.Label(filter_frame, text="Filter by Section:",
+                bg="white", font=("Arial", 10, "bold")).grid(row=0, column=2, padx=5)
+
+        section_var = tk.StringVar(value="ALL")
+        section_dropdown = ttk.Combobox(filter_frame, textvariable=section_var,
+                                         values=["ALL"], font=("Arial", 10),
+                                         width=10, state="readonly")
+        section_dropdown.grid(row=0, column=3, padx=5)
+
+        def on_dept_filter_change(event):
+            dept = dept_var.get()
+            if dept == "ALL":
+                section_dropdown['values'] = ["ALL"]
+                section_var.set("ALL")
+            else:
+                sections = ["ALL"] + departments.get(dept, [])
+                section_dropdown['values'] = sections
+                section_var.set("ALL")
+
+        dept_dropdown.bind("<<ComboboxSelected>>", on_dept_filter_change)
+
+        # Table
+        tree_frame = tk.Frame(self.content, bg="#ECF0F1")
+        tree_frame.pack(fill="both", expand=True, padx=20, pady=5)
+
+        scrollbar = tk.Scrollbar(tree_frame)
+        scrollbar.pack(side="right", fill="y")
+
+        columns = ("Roll", "Name", "Dept", "Section", "%", "Grade", "CGPA", "Award", "Status")
+        tree = ttk.Treeview(tree_frame, columns=columns, show="headings",
+                           yscrollcommand=scrollbar.set, height=14)
+        scrollbar.config(command=tree.yview)
+
+        col_widths = {"Roll": 80, "Name": 120, "Dept": 70, "Section": 70,
+                      "%": 70, "Grade": 60, "CGPA": 60, "Award": 130, "Status": 80}
+
+        for col in columns:
+            tree.heading(col, text=col)
+            tree.column(col, anchor="center", width=col_widths.get(col, 90))
+
+        tree.pack(fill="both", expand=True)
+
+        def load_students():
+            for item in tree.get_children():
+                tree.delete(item)
+
+            db = load_json(DATABASE_FILE)
+            dept_filter = dept_var.get()
+            section_filter = section_var.get()
+
+            for roll, data in db.items():
+                student_dept = data.get('department', 'N/A')
+                student_section = data.get('section', 'N/A')
+
+                if dept_filter != "ALL" and student_dept != dept_filter:
+                    continue
+                if section_filter != "ALL" and student_section != section_filter:
+                    continue
+
+                tree.insert("", "end", values=(
+                    roll,
+                    data['name'],
+                    student_dept,
+                    student_section,
+                    f"{data['percentage']}%",
+                    data['grade'],
+                    data['cgpa'],
+                    data.get('award', 'None'),
+                    data['status']
+                ))
+
+        load_students()
+
+        tk.Button(filter_frame, text="🔍 Apply Filter", command=load_students,
+                 font=("Arial", 10, "bold"), bg="#3498DB", fg="white",
+                 cursor="hand2").grid(row=0, column=4, padx=10)
+
+        def view_details():
+            selected = tree.selection()
+            if not selected:
+                messagebox.showwarning("Warning", "Select a student!")
+                return
+            item = tree.item(selected[0])
+            roll = item['values'][0]
+            self.show_student_details(roll)
+
+        tk.Button(self.content, text="📄 View Details", command=view_details,
+                 font=("Arial", 11, "bold"), bg="#3498DB", fg="white",
+                 width=20, height=2, cursor="hand2").pack(pady=10)
+
+    # ==========================================
+    # STUDENT DETAILS
+    # ==========================================
+
+    def show_student_details(self, roll_no):
+        db = load_json(DATABASE_FILE)
+        if roll_no not in db:
+            messagebox.showerror("Error", "Student not found!")
+            return
+
+        student = db[roll_no]
+        detail_win = tk.Toplevel(self.root)
+        detail_win.title(f"Report - {student['name']}")
+        detail_win.geometry("700x580")
+        detail_win.configure(bg="white")
+
+        header = tk.Frame(detail_win, bg="#1ABC9C", height=80)
+        header.pack(fill="x")
+        tk.Label(header, text="📋 STUDENT REPORT CARD",
+                font=("Arial", 18, "bold"), bg="#1ABC9C", fg="white").pack(pady=25)
+
+        content = tk.Frame(detail_win, bg="white", padx=30, pady=20)
+        content.pack(fill="both", expand=True)
+
+        info = f"""
+Name: {student['name']}
+Roll Number: {student['roll_no']}
+Department: {student.get('department', 'N/A')}
+Section: {student.get('section', 'N/A')}
+Date Added: {student['date_added']}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBJECT-WISE MARKS:
+"""
+        for subject, marks in student['subjects'].items():
+            status = "✅ Pass" if marks >= 40 else "❌ Fail"
+            info += f"\n{subject}: {marks}/100 {status}"
+
+        info += f"""
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+OVERALL PERFORMANCE:
+
+Total Marks: {student['total_marks']}/{student['max_marks']}
+Percentage: {student['percentage']}%
+Grade: {student['grade']}
+CGPA: {student['cgpa']}/10
+Award: {student.get('award', 'None')}
+Status: {student['status']}
+"""
+        tk.Label(content, text=info, font=("Courier", 10),
+                bg="white", justify="left").pack(pady=10)
+
+        def show_graph():
+            subjects = list(student['subjects'].keys())
+            marks = list(student['subjects'].values())
+            colors = ['#27AE60' if m >= 40 else '#E74C3C' for m in marks]
+
+            plt.figure(figsize=(10, 6))
+            plt.bar(subjects, marks, color=colors, edgecolor='black', linewidth=1.5)
+            plt.axhline(y=40, color='orange', linestyle='--', label='Pass Line', linewidth=2)
+            plt.xlabel('Subjects', fontsize=12, fontweight='bold')
+            plt.ylabel('Marks', fontsize=12, fontweight='bold')
+            plt.title(f"Performance - {student['name']} | {student.get('department','')}-{student.get('section','')}",
+                     fontsize=14, fontweight='bold')
+            plt.ylim(0, 110)
+            plt.legend()
+            plt.grid(axis='y', alpha=0.3)
+            plt.xticks(rotation=45, ha='right')
+            plt.tight_layout()
+            plt.show()
+
+        tk.Button(content, text="📊 Show Graph", command=show_graph,
+                 font=("Arial", 11, "bold"), bg="#9B59B6", fg="white",
+                 width=20, cursor="hand2").pack(pady=10)
+
+    # ==========================================
+    # UPDATE STUDENT
+    # ==========================================
+
+    def show_update_student(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="✏️ Update Student",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        search_frame = tk.Frame(self.content, bg="white", padx=20, pady=20)
+        search_frame.pack(padx=50, pady=10)
+
+        tk.Label(search_frame, text="Enter Roll Number:",
+                font=("Arial", 11, "bold"), bg="white").pack()
+        roll_entry = tk.Entry(search_frame, font=("Arial", 11), width=25)
+        roll_entry.pack(pady=10)
+
+        def search_student():
+            roll = roll_entry.get().strip()
+            if not roll:
+                messagebox.showerror("Error", "Enter roll number!")
+                return
+            db = load_json(DATABASE_FILE)
+            if roll not in db:
+                messagebox.showerror("Error", "Student not found!")
+                return
+            self.update_student_form(roll, db[roll])
+
+        tk.Button(search_frame, text="🔍 Search", command=search_student,
+                 font=("Arial", 11, "bold"), bg="#3498DB", fg="white",
+                 width=20, cursor="hand2").pack(pady=10)
+
+    def update_student_form(self, roll, student):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content,
+                text=f"✏️ Update: {student['name']} | {student.get('department','')}-{student.get('section','')}",
+                font=("Arial", 16, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        form = tk.Frame(self.content, bg="white", padx=30, pady=20)
+        form.pack(padx=50, pady=10)
+
+        # Department & Section update
+        info_frame = tk.Frame(form, bg="white")
+        info_frame.pack(pady=5)
+
+        tk.Label(info_frame, text="Department:", bg="white",
+                font=("Arial", 10, "bold")).grid(row=0, column=0, padx=5, sticky="w")
+        departments = load_json(DEPARTMENTS_FILE)
+        dept_var = tk.StringVar(value=student.get('department', ''))
+        dept_dropdown = ttk.Combobox(info_frame, textvariable=dept_var,
+                                      values=list(departments.keys()),
+                                      font=("Arial", 10), width=15, state="readonly")
+        dept_dropdown.grid(row=0, column=1, padx=5)
+
+        tk.Label(info_frame, text="Section:", bg="white",
+                font=("Arial", 10, "bold")).grid(row=0, column=2, padx=5, sticky="w")
+        section_var = tk.StringVar(value=student.get('section', ''))
+        section_dropdown = ttk.Combobox(info_frame, textvariable=section_var,
+                                         values=departments.get(student.get('department', ''), []),
+                                         font=("Arial", 10), width=10, state="readonly")
+        section_dropdown.grid(row=0, column=3, padx=5)
+
+        def on_dept_change(event):
+            dept = dept_var.get()
+            sections = departments.get(dept, [])
+            section_dropdown['values'] = sections
+            if sections:
+                section_var.set(sections[0])
+
+        dept_dropdown.bind("<<ComboboxSelected>>", on_dept_change)
+
+        # Marks update
+        subjects_frame = tk.Frame(form, bg="white")
+        subjects_frame.pack(pady=10)
+
+        tk.Label(subjects_frame, text="Update Marks:",
+                font=("Arial", 11, "bold"), bg="white").grid(row=0, column=0, columnspan=3, pady=10)
+
+        entries = {}
+        row = 1
+        for subj, marks in student['subjects'].items():
+            tk.Label(subjects_frame, text=f"{subj}:",
+                    font=("Arial", 10), bg="white").grid(row=row, column=0, padx=5, pady=5, sticky="w")
+            marks_entry = tk.Entry(subjects_frame, font=("Arial", 10), width=10)
+            marks_entry.insert(0, str(marks))
+            marks_entry.grid(row=row, column=1, padx=5, pady=5)
+            entries[subj] = marks_entry
+            row += 1
+
+        def save_update():
+            db = load_json(DATABASE_FILE)
+            subjects = {}
+            total = 0
+
+            for subj, entry in entries.items():
+                try:
+                    marks = float(entry.get())
+                    if marks < 0 or marks > 100:
+                        messagebox.showerror("Error", "Marks must be 0-100!")
+                        return
+                    subjects[subj] = marks
+                    total += marks
+                except:
+                    messagebox.showerror("Error", "Invalid marks!")
+                    return
+
+            max_marks = len(subjects) * 100
+            percentage = round((total / max_marks) * 100, 2)
+
+            db[roll]['subjects'] = subjects
+            db[roll]['total_marks'] = total
+            db[roll]['percentage'] = percentage
+            db[roll]['grade'] = calculate_grade(percentage)
+            db[roll]['cgpa'] = calculate_cgpa(percentage)
+            db[roll]['status'] = "PASS ✓" if percentage >= 40 else "FAIL ✗"
+            db[roll]['award'] = get_award(percentage)
+            db[roll]['department'] = dept_var.get()
+            db[roll]['section'] = section_var.get()
+
+            if 'history' not in db[roll]:
+                db[roll]['history'] = []
+            db[roll]['history'].append({
+                "date": datetime.now().strftime("%Y-%m-%d"),
+                "percentage": percentage
+            })
+
+            if save_json(DATABASE_FILE, db):
+                messagebox.showinfo("Success",
+                    f"✅ Updated!\n\nPercentage: {percentage}%\nGrade: {db[roll]['grade']}\n"
+                    f"Dept: {dept_var.get()} | Section: {section_var.get()}")
+                self.show_update_student()
+            else:
+                messagebox.showerror("Error", "Failed to save!")
+
+        tk.Button(form, text="💾 Save Changes", command=save_update,
+                 font=("Arial", 12, "bold"), bg="#27AE60", fg="white",
+                 width=20, height=2, cursor="hand2").pack(pady=20)
+
+    # ==========================================
+    # DELETE STUDENT
+    # ==========================================
+
+    def show_delete_student(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="🗑️ Delete Student",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        form = tk.Frame(self.content, bg="white", padx=30, pady=30)
+        form.pack(padx=50, pady=20)
+
+        tk.Label(form, text="⚠️ Warning: This action cannot be undone!",
+                font=("Arial", 11, "bold"), bg="white", fg="#E74C3C").pack(pady=10)
+
+        tk.Label(form, text="Enter Roll Number:",
+                font=("Arial", 11, "bold"), bg="white").pack(pady=(20,5))
+
+        roll_entry = tk.Entry(form, font=("Arial", 12), width=25)
+        roll_entry.pack(pady=10)
+
+        def delete_student():
+            roll = roll_entry.get().strip()
+            if not roll:
+                messagebox.showerror("Error", "Enter roll number!")
+                return
+
+            db = load_json(DATABASE_FILE)
+            if roll not in db:
+                messagebox.showerror("Error", "Student not found!")
+                return
+
+            student_name = db[roll]['name']
+            dept = db[roll].get('department', 'N/A')
+            section = db[roll].get('section', 'N/A')
+
+            confirm = messagebox.askyesno("Confirm Delete",
+                f"Delete student:\n{student_name} ({roll})\nDept: {dept} | Section: {section}?")
+
+            if confirm:
+                del db[roll]
+                if save_json(DATABASE_FILE, db):
+                    messagebox.showinfo("Success", f"✅ Deleted: {student_name}")
+                    roll_entry.delete(0, tk.END)
+                else:
+                    messagebox.showerror("Error", "Failed to delete!")
+
+        tk.Button(form, text="🗑️ DELETE STUDENT", command=delete_student,
+                 font=("Arial", 12, "bold"), bg="#E74C3C", fg="white",
+                 width=25, height=2, cursor="hand2").pack(pady=20)
+
+    # ==========================================
+    # AWARDS
+    # ==========================================
+
+    def show_awards(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="🏆 Student Awards",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        db = load_json(DATABASE_FILE)
+        if not db:
+            tk.Label(self.content, text="No students found!",
+                    font=("Arial", 14), bg="#ECF0F1", fg="#E74C3C").pack(pady=50)
+            return
+
+        sorted_students = sorted(db.items(), key=lambda x: x[1]['percentage'], reverse=True)
+
+        tree_frame = tk.Frame(self.content, bg="#ECF0F1")
+        tree_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+        scrollbar = tk.Scrollbar(tree_frame)
+        scrollbar.pack(side="right", fill="y")
+
+        columns = ("Rank", "Roll", "Name", "Dept", "Section", "Percentage", "Award")
+        tree = ttk.Treeview(tree_frame, columns=columns, show="headings",
+                           yscrollcommand=scrollbar.set, height=18)
+        scrollbar.config(command=tree.yview)
+
+        for col in columns:
+            tree.heading(col, text=col)
+            width = 60 if col in ("Rank", "Section") else 100
+            tree.column(col, anchor="center", width=width)
+
+        rank = 1
+        for roll, data in sorted_students:
+            tree.insert("", "end", values=(
+                rank, roll, data['name'],
+                data.get('department', 'N/A'),
+                data.get('section', 'N/A'),
+                f"{data['percentage']}%",
+                data.get('award', 'None')
+            ))
+            rank += 1
+
+        tree.pack(fill="both", expand=True)
+
+    # ==========================================
+    # PROGRESS TRACKER
+    # ==========================================
+
+    def show_progress(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="📈 Progress Tracker",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        search_frame = tk.Frame(self.content, bg="white", padx=20, pady=20)
+        search_frame.pack(padx=50, pady=10)
+
+        tk.Label(search_frame, text="Enter Roll Number:",
+                font=("Arial", 11, "bold"), bg="white").pack()
+        roll_entry = tk.Entry(search_frame, font=("Arial", 11), width=25)
+        roll_entry.pack(pady=10)
+
+        def show_student_progress():
+            roll = roll_entry.get().strip()
+            if not roll:
+                messagebox.showerror("Error", "Enter roll number!")
+                return
+
+            db = load_json(DATABASE_FILE)
+            if roll not in db:
+                messagebox.showerror("Error", "Student not found!")
+                return
+
+            student = db[roll]
+            history = student.get('history', [])
+
+            if len(history) < 2:
+                messagebox.showinfo("Info", "Not enough data. Student needs at least 2 updates.")
+                return
+
+            dates = [h['date'] for h in history]
+            percentages = [h['percentage'] for h in history]
+
+            plt.figure(figsize=(10, 6))
+            plt.plot(dates, percentages, marker='o', color='#3498DB', linewidth=2, markersize=8)
+            plt.axhline(y=40, color='orange', linestyle='--', label='Pass Line', linewidth=2)
+            plt.xlabel('Date', fontsize=12, fontweight='bold')
+            plt.ylabel('Percentage', fontsize=12, fontweight='bold')
+            plt.title(f"Progress - {student['name']} | {student.get('department','')}-{student.get('section','')}",
+                     fontsize=14, fontweight='bold')
+            plt.ylim(0, 110)
+            plt.legend()
+            plt.grid(True, alpha=0.3)
+            plt.xticks(rotation=45, ha='right')
+            plt.tight_layout()
+            plt.show()
+
+        tk.Button(search_frame, text="📊 View Progress", command=show_student_progress,
+                 font=("Arial", 11, "bold"), bg="#3498DB", fg="white",
+                 width=20, cursor="hand2").pack(pady=10)
+
+    # ==========================================
+    # CLOUD BACKUP
+    # ==========================================
+
+    def show_backup(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="☁️ Cloud Backup Manager",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        backup_frame = tk.Frame(self.content, bg="white", padx=30, pady=30)
+        backup_frame.pack(padx=50, pady=20)
+
+        def create_new_backup():
+            backup_file = create_backup()
+            if backup_file:
+                messagebox.showinfo("Success", f"✅ Backup created!\n\n{os.path.basename(backup_file)}")
+                self.show_backup()
+            else:
+                messagebox.showerror("Error", "Failed to create backup!")
+
+        def restore_from_backup():
+            if not os.path.exists(BACKUP_DIR) or not os.listdir(BACKUP_DIR):
+                messagebox.showwarning("Warning", "No backups available!")
+                return
+            backup_file = filedialog.askopenfilename(
+                title="Select Backup File",
+                initialdir=BACKUP_DIR,
+                filetypes=[("JSON files", "*.json")]
+            )
+            if backup_file:
+                confirm = messagebox.askyesno("Confirm Restore",
+                                            "This will replace current data. Continue?")
+                if confirm:
+                    if restore_backup(backup_file):
+                        messagebox.showinfo("Success", "✅ Data restored!")
+                        self.show_welcome()
+                    else:
+                        messagebox.showerror("Error", "Failed to restore!")
+
+        def view_backups():
+            if not os.path.exists(BACKUP_DIR):
+                messagebox.showinfo("Info", "No backups folder found!")
+                return
+            backups = [f for f in os.listdir(BACKUP_DIR) if f.endswith('.json')]
+            if not backups:
+                messagebox.showinfo("Info", "No backups available!")
+                return
+
+            backup_win = tk.Toplevel(self.root)
+            backup_win.title("Available Backups")
+            backup_win.geometry("500x400")
+            backup_win.configure(bg="white")
+
+            tk.Label(backup_win, text="📁 Available Backups",
+                    font=("Arial", 16, "bold"), bg="white").pack(pady=20)
+
+            listbox_frame = tk.Frame(backup_win, bg="white")
+            listbox_frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+            scrollbar = tk.Scrollbar(listbox_frame)
+            scrollbar.pack(side="right", fill="y")
+
+            listbox = tk.Listbox(listbox_frame, font=("Arial", 10),
+                               yscrollcommand=scrollbar.set)
+            listbox.pack(fill="both", expand=True)
+            scrollbar.config(command=listbox.yview)
+
+            for backup in sorted(backups, reverse=True):
+                listbox.insert(tk.END, backup)
+
+        tk.Label(backup_frame, text="Backup Management",
+                font=("Arial", 14, "bold"), bg="white").pack(pady=10)
+
+        tk.Button(backup_frame, text="💾 Create New Backup", command=create_new_backup,
+                 font=("Arial", 11, "bold"), bg="#27AE60", fg="white",
+                 width=25, height=2, cursor="hand2").pack(pady=10)
+
+        tk.Button(backup_frame, text="♻️ Restore from Backup", command=restore_from_backup,
+                 font=("Arial", 11, "bold"), bg="#E67E22", fg="white",
+                 width=25, height=2, cursor="hand2").pack(pady=10)
+
+        tk.Button(backup_frame, text="📁 View All Backups", command=view_backups,
+                 font=("Arial", 11, "bold"), bg="#3498DB", fg="white",
+                 width=25, height=2, cursor="hand2").pack(pady=10)
+
+    # ==========================================
+    # ANALYTICS
+    # ==========================================
+
+    def show_analytics(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        tk.Label(self.content, text="📊 Class Analytics",
+                font=("Arial", 20, "bold"), bg="#ECF0F1").pack(pady=20)
+
+        db = load_json(DATABASE_FILE)
+        if not db:
+            tk.Label(self.content, text="No data available!",
+                    font=("Arial", 14), bg="#ECF0F1", fg="#E74C3C").pack(pady=50)
+            return
+
+        analytics_frame = tk.Frame(self.content, bg="white", padx=30, pady=20)
+        analytics_frame.pack(padx=50, pady=10, fill="both", expand=True)
+
+        total_students = len(db)
+        percentages = [s['percentage'] for s in db.values()]
+        avg_percentage = round(sum(percentages) / total_students, 2)
+        passed = sum(1 for p in percentages if p >= 40)
+        failed = total_students - passed
+        gold = sum(1 for p in percentages if p >= 95)
+        silver = sum(1 for p in percentages if p >= 85 and p < 95)
+        bronze = sum(1 for p in percentages if p >= 75 and p < 85)
+
+        # Department-wise count
+        dept_counts = {}
+        for s in db.values():
+            dept = s.get('department', 'Unknown')
+            dept_counts[dept] = dept_counts.get(dept, 0) + 1
+
+        dept_text = "\nDepartment-wise Students:\n"
+        for dept, count in dept_counts.items():
+            dept_text += f"  {dept}: {count} students\n"
+
+        stats_text = f"""
+📈 CLASS STATISTICS
+
+Total Students: {total_students}
+Average Percentage: {avg_percentage}%
+
+Pass/Fail Analysis:
+  ✅ Passed: {passed} ({round(passed/total_students*100, 1)}%)
+  ❌ Failed: {failed} ({round(failed/total_students*100, 1)}%)
+
+Award Distribution:
+  🏆 Gold Medals: {gold}
+  🥈 Silver Medals: {silver}
+  🥉 Bronze Medals: {bronze}
+
+Highest Score: {max(percentages)}%
+Lowest Score: {min(percentages)}%
+{dept_text}"""
+
+        tk.Label(analytics_frame, text=stats_text, font=("Courier", 10),
+                bg="white", justify="left").pack(pady=10)
+
+        def show_pie_chart():
+            labels = ['Passed', 'Failed']
+            sizes = [passed, failed]
+            colors = ['#27AE60', '#E74C3C']
+            plt.figure(figsize=(8, 6))
+            plt.pie(sizes, explode=(0.1, 0), labels=labels, colors=colors,
+                   autopct='%1.1f%%', shadow=True, startangle=90)
+            plt.title('Pass/Fail Distribution', fontsize=14, fontweight='bold')
+            plt.axis('equal')
+            plt.tight_layout()
+            plt.show()
+
+        def show_grade_distribution():
+            grades = {}
+            for s in db.values():
+                grade = s['grade']
+                grades[grade] = grades.get(grade, 0) + 1
+            grade_order = ['A+', 'A', 'B', 'C', 'D', 'F']
+            counts = [grades.get(g, 0) for g in grade_order]
+            colors = ['#27AE60', '#2ECC71', '#3498DB', '#F39C12', '#E67E22', '#E74C3C']
+            plt.figure(figsize=(10, 6))
+            plt.bar(grade_order, counts, color=colors, edgecolor='black', linewidth=1.5)
+            plt.xlabel('Grades', fontsize=12, fontweight='bold')
+            plt.ylabel('Number of Students', fontsize=12, fontweight='bold')
+            plt.title('Grade Distribution', fontsize=14, fontweight='bold')
+            plt.grid(axis='y', alpha=0.3)
+            plt.tight_layout()
+            plt.show()
+
+        def show_dept_chart():
+            if not dept_counts:
+                messagebox.showinfo("Info", "No department data!")
+                return
+            plt.figure(figsize=(8, 6))
+            plt.bar(list(dept_counts.keys()), list(dept_counts.values()),
+                   color=['#3498DB', '#E74C3C', '#27AE60', '#F39C12', '#9B59B6'],
+                   edgecolor='black')
+            plt.xlabel('Department', fontsize=12, fontweight='bold')
+            plt.ylabel('Number of Students', fontsize=12, fontweight='bold')
+            plt.title('Students per Department', fontsize=14, fontweight='bold')
+            plt.grid(axis='y', alpha=0.3)
+            plt.tight_layout()
+            plt.show()
+
+        button_frame = tk.Frame(analytics_frame, bg="white")
+        button_frame.pack(pady=10)
+
+        tk.Button(button_frame, text="🥧 Pass/Fail Chart", command=show_pie_chart,
+                 font=("Arial", 10, "bold"), bg="#9B59B6", fg="white",
+                 width=18, cursor="hand2").grid(row=0, column=0, padx=10)
+
+        tk.Button(button_frame, text="📊 Grade Distribution", command=show_grade_distribution,
+                 font=("Arial", 10, "bold"), bg="#3498DB", fg="white",
+                 width=18, cursor="hand2").grid(row=0, column=1, padx=10)
+
+        tk.Button(button_frame, text="🏢 Dept-wise Chart", command=show_dept_chart,
+                 font=("Arial", 10, "bold"), bg="#E67E22", fg="white",
+                 width=18, cursor="hand2").grid(row=0, column=2, padx=10)
+
+    # ==========================================
+    # LOGOUT
+    # ==========================================
+
+    def logout(self):
+        confirm = messagebox.askyesno("Logout", "Are you sure you want to logout?")
+        if confirm:
+            self.current_user = None
+            self.show_login()
+
+# ==========================================
+# RUN APPLICATION
+# ==========================================
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = SimpleGradeSystem(root)
+    root.mainloop()
